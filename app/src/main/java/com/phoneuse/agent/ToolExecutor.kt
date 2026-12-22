@@ -130,6 +130,7 @@ class ToolExecutor(
     internal val visionOnly: Boolean = false,
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
+    private val localLiteEnabled: Boolean = false,
 ) {
     /**
      * The gate for every confirmation the setting may skip; send_sms keeps [gate] (it always asks). Decided at each
@@ -450,6 +451,9 @@ class ToolExecutor(
         targetCheck: ((CompressedScreen) -> Int?)? = null,
         onFact: suspend (ActionFact) -> Unit = {},
     ): ToolResult {
+        if (localLiteEnabled && !LocalLitePolicy.validateTool(call.name)) {
+            return error("Local Lite: tool not allowed")
+        }
         helperCall = fromHelper
         if (call.name in DEVICE_TOOLS && call.name !in setOf("open_app", "tap", "get_screen", "screenshot")) trail?.reset()
         if (call.name in DEVICE_TOOLS) actionSession = device.interruptions()
@@ -1269,6 +1273,9 @@ class ToolExecutor(
      * match exactly, in the same app, and never in a dialog: there a harmless "OK" can mean something else today.
      */
     suspend fun replayRoute(actions: JsonArray, current: CompressedScreen?, onFact: suspend (ActionFact) -> Unit = {}): ToolResult {
+        if (localLiteEnabled && !LocalLitePolicy.validateRoute(actions)) {
+            return error("Local Lite: route not allowed")
+        }
         actionSession = device.interruptions()
         val screen = current ?: requireVisible(readNow())
         replaying = true
@@ -1304,6 +1311,9 @@ class ToolExecutor(
 
     private suspend fun batch(args: JsonObject, current: CompressedScreen, context: ToolContext): ToolResult {
         val actions = args["actions"] as? JsonArray ?: throw ArgException("actions must be an array")
+        if (localLiteEnabled && !LocalLitePolicy.validateBatch(actions)) {
+            return error("Local Lite: batch not allowed")
+        }
         if (actions.isEmpty()) throw ArgException("actions is empty")
         // A gesture's coordinates refer to the initial screen. Reject a malformed batch before moving it.
         actions.forEachIndexed { i, action ->
