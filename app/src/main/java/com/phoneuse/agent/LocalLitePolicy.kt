@@ -11,7 +11,8 @@ internal object LocalLitePolicy {
         "screenshot",
         "list_apps",
         "open_app",
-        "wait"
+        "wait",
+        "finish"
     )
 
     fun isAllowed(tool: String): Boolean {
