@@ -33,7 +33,16 @@ class LocalLiteExecutionTest {
 
     @Test
     fun rejectsUnauthorizedDirectTool() = runTest {
-        val device = FakeDeviceController(emptyList())
+        val device = FakeDeviceController(
+            listOf(
+                com.phoneuse.screen.ScreenSnapshot(
+                    "com.test",
+                    1080,
+                    2400,
+                    emptyList()
+                )
+            )
+        )
         val executor = executor(device)
 
         val result = executor.execute(
@@ -55,7 +64,16 @@ class LocalLiteExecutionTest {
 
     @Test
     fun rejectsBatchTool() = runTest {
-        val device = FakeDeviceController(emptyList())
+        val device = FakeDeviceController(
+            listOf(
+                com.phoneuse.screen.ScreenSnapshot(
+                    "com.test",
+                    1080,
+                    2400,
+                    emptyList()
+                )
+            )
+        )
         val executor = executor(device)
 
         val result = executor.execute(
@@ -80,7 +98,16 @@ class LocalLiteExecutionTest {
 
     @Test
     fun rejectsUnsafeRouteBeforeScreenRead() = runTest {
-        val device = FakeDeviceController(emptyList())
+        val device = FakeDeviceController(
+            listOf(
+                com.phoneuse.screen.ScreenSnapshot(
+                    "com.test",
+                    1080,
+                    2400,
+                    emptyList()
+                )
+            )
+        )
         val executor = executor(device)
 
         val actions = Json.parseToJsonElement(
@@ -106,7 +133,16 @@ class LocalLiteExecutionTest {
 
     @Test
     fun rejectsUnknownTool() = runTest {
-        val device = FakeDeviceController(emptyList())
+        val device = FakeDeviceController(
+            listOf(
+                com.phoneuse.screen.ScreenSnapshot(
+                    "com.test",
+                    1080,
+                    2400,
+                    emptyList()
+                )
+            )
+        )
         val executor = executor(device)
 
         val result = executor.execute(
