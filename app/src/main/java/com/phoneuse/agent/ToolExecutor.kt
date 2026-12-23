@@ -865,7 +865,16 @@ class ToolExecutor(
                 if (!device.globalAction(action)) throw StepFail("$tool failed")
             }
             "open_app" -> {
+                if (localLiteEnabled && !LocalLiteOpenAppPolicy.validate(args)) {
+                    throw ArgException("Local Lite: invalid open_app arguments")
+                }
                 val pkg = args.str("package") ?: findPackage(args.str("name") ?: throw ArgException("package or name required"))
+                if (localLiteEnabled) {
+                    val installed = device.installedApps()
+                    if (installed.none { it.packageName == pkg }) {
+                        throw StepFail("Local Lite: app not installed")
+                    }
+                }
                 checkInstruction()
                 launchedPackage = pkg
                 if (startedApp == pkg) startedApp = null
