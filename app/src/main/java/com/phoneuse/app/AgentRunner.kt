@@ -12,6 +12,8 @@ import com.phoneuse.agent.AgentEvent
 import com.phoneuse.agent.AgentLoop
 import com.phoneuse.agent.ToolExecutor
 import com.phoneuse.agent.AgentPrompt
+import com.phoneuse.agent.LocalLitePrompt
+import com.phoneuse.agent.LocalLiteToolRegistry
 import com.phoneuse.agent.RoutineAccess
 import com.phoneuse.routine.RoutineRun
 import com.phoneuse.routine.RoutineSystem
@@ -483,9 +485,15 @@ class AgentRunner(
             // The model always gets the whole screen: screenshots as well as its text and structure.
             val images = true
             val vision = ModelProviders.vision(backend.mode, options.model)
+            val localLite = LocalLiteActivation.eligible(
+                settings.localLiteEnabled.first(),
+                source,
+                backend
+            )
             val instructions = AgentPrompt.build(
                 personalization, policy.inject, policy.offerRemember, webSearch,
-                AgentPrompt.instructions(vision.format, images),
+                if (localLite) LocalLitePrompt.INSTRUCTIONS
+                else AgentPrompt.instructions(vision.format, images),
             )
             val model = backend.client(options.copy(useSocket = true), http)
             // The fast helper (delegate): the provider's light model at low effort, unless the run already uses it
@@ -551,6 +559,9 @@ class AgentRunner(
                     fixedSend = routine?.fixedSend,
                     appContext = context,
                     vision = vision,
+                    registry = if (localLite) LocalLiteToolRegistry::modules
+                        else com.phoneuse.agent.ToolRegistry::modules,
+                    localLiteEnabled = localLite,
                 ).also {
                     // A suggestion's prompt came from screen text, so the run is third-party from its first step;
                     // so is a run with MCP tools, whose descriptions the server wrote (and may change any time).
