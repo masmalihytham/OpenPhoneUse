@@ -62,6 +62,16 @@ class LocalLiteContextTest {
         val toolsJson = json["tools"]!!.jsonArray.toString()
         val prompt = LocalLitePrompt.INSTRUCTIONS
 
+
+        val output = java.io.File(
+            "build/local-lite-request.json"
+        )
+
+        output.parentFile.mkdirs()
+        output.writeText(request, Charsets.UTF_8)
+
+        println("REQUEST_EXPORT_OK")
+
         println("LOCAL_LITE_CONTEXT_METRICS")
         println("TOOL_COUNT=${specs.size}")
         println("PROMPT_BYTES=${prompt.toByteArray().size}")
