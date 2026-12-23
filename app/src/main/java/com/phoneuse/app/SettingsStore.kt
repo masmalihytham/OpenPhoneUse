@@ -87,6 +87,9 @@ class SettingsStore internal constructor(
     /** The model-hosted web search tool; on by default. */
     val webSearch: Flow<Boolean> = store.data.map { it[WEB_SEARCH] ?: true }
 
+    val localLiteEnabled: Flow<Boolean> =
+        store.data.map { it[LOCAL_LITE_ENABLED] ?: false }
+
     /** The API key of [mode] (Claude, Grok, Gemini or OpenAI); empty when none is saved. */
     fun providerKey(mode: AuthMode): Flow<String> {
         val name = ModelProviders.secretName(mode) ?: return flowOf("")
@@ -324,6 +327,10 @@ class SettingsStore internal constructor(
         store.edit { it[WEB_SEARCH] = v }
     }
 
+    suspend fun setLocalLiteEnabled(v: Boolean) {
+        store.edit { it[LOCAL_LITE_ENABLED] = v }
+    }
+
     suspend fun setMemoryEnabled(v: Boolean) {
         store.edit { it[MEMORY_ON] = v }
     }
@@ -455,6 +462,8 @@ class SettingsStore internal constructor(
         private val FAST_MODE = booleanPreferencesKey("fast_mode")
         private val THEME = stringPreferencesKey("theme_mode")
         private val WEB_SEARCH = booleanPreferencesKey("web_search")
+        private val LOCAL_LITE_ENABLED =
+            booleanPreferencesKey("local_lite_enabled")
         private val MEMORY_ON = booleanPreferencesKey("memory_enabled")
         private val AUTO_REMEMBER = booleanPreferencesKey("auto_remember")
         private val CALL_NAME = stringPreferencesKey("call_name")

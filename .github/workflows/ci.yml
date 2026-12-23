@@ -31,6 +31,19 @@ jobs:
       - name: Unit tests, lint and debug build
         run: ./gradlew testDebugUnitTest lintDebug lintRelease assembleDebug --console=plain
 
+      - name: Local Lite context metrics
+        if: success()
+        run: python3 .github/scripts/local_lite_metrics.py
+
+      - name: Upload Local Lite request
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: local-lite-request
+          path: app/build/local-lite-request.json
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Upload unit test report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
